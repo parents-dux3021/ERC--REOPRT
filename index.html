@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ERC 영어독서클럽 - 성취도 분석 리포트</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- 구글 프리미엄 폰트 불러오기 (Outfit: 볼드 기하학 서체 / Fredoka: 라운드 디자인 서체) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Outfit:wght@600;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- Pretendard Font (한글 전용 초고화질 서체) -->
+  <link rel="stylesheet" as="style" crossorigin
+    href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" />
+
+  <style>
+    /* 기본 한글 폰트는 Pretendard 적용 */
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      background-color: #f1f5f9;
+    }
+
+    /* 대타이틀, 주요 영문 및 숫자 전용 프리미엄 서체 데코레이션 */
+    .font-eng-title {
+      font-family: 'Outfit', 'Pretendard', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+    }
+
+    .font-eng-round {
+      font-family: 'Fredoka', 'Pretendard', sans-serif;
+    }
+
+    /* A4 용지 규격 고정 (화면 & 인쇄 동일 규격) */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background-color: #ffffff;
+      padding: 15mm 16mm;
+      margin-bottom: 24px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 4px 10px -2px rgba(15, 23, 42, 0.04);
+      box-sizing: border-box;
+    }
+
+    .progress-ring__circle {
+      transition: stroke-dashoffset 0.35s ease;
+    }
+
+    /* 인쇄 및 PDF 저장 전용 스타일 */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 0;
+      }
+
+      body {
+        background-color: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .no-print {
+        display: none !important;
+      }
+
+      .a4-page {
+        width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        margin: 0 !important;
+        padding: 14mm 15mm !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .page-2 {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      /* 인쇄 시에도 좌우 2단 레이아웃 강제 유지 */
+      .print-header-row {
+        flex-direction: row !important;
+      }
+
+      .print-grid-12 {
+        display: grid !important;
+        grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+      }
+
+      .print-col-4 {
+        grid-column: span 4 / span 4 !important;
+      }
+
+      .print-col-8 {
+        grid-column: span 8 / span 8 !important;
+      }
+    }
+  </style>
+</head>
+
+<body class="text-slate-800 min-h-screen py-8 px-4 flex flex-col items-center justify-start">
+
+  <!-- 상단 실시간 편집 컨트롤 패널 (인쇄 시 자동으로 보이지 않음) -->
+  <div
+    class="no-print mb-6 w-full max-w-[210mm] bg-white p-6 rounded-2xl shadow-sm border border-slate-200/80 space-y-4">
+    <!-- 상단 헤더 & 인쇄 버튼 -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-100">
+      <div class="flex items-center space-x-3">
+        <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1 rounded-lg tracking-wide shadow-sm">실시간 편집
+          모드</span>
+        <span class="text-xs font-semibold text-slate-600">응시 교재와 영역별 점수를 선택·수정하면 하단 그래프와 2페이지 맞춤 분석이 자동 동기화됩니다.</span>
+      </div>
+      <button onclick="window.print()"
+        class="bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2 rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 shadow-sm transition-all hover:scale-[1.02] shrink-0">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+        </svg>
+        <span>PDF로 저장 / 인쇄하기</span>
+      </button>
+    </div>
+
+    <!-- 1행: 응시 교재 선택 & 학생 정보 입력 -->
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="bg-indigo-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg min-w-[74px] text-center">응시
+        교재</span>
+      <select id="ctrl-course" onchange="handleCourseChange()"
+        class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs font-bold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <option value="sp2">Speed Phonics 1, 2 (총 40점 만점)</option>
+        <option value="sp3" selected>Speed Phonics 3 (총 40점 만점)</option>
+      </select>
+
+      <div class="flex items-center gap-2 ml-0 sm:ml-2">
+        <span class="bg-emerald-600 text-white text-xs font-bold px-3 py-1.5 rounded-lg text-center">학생/날짜</span>
+        <input type="text" id="ctrl-student" oninput="handleInputChange()" value="초2 이원빈" placeholder="예: 초2 이원빈"
+          class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 w-28 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <input type="text" id="ctrl-date" oninput="handleInputChange()" value="2026. 06. 19" placeholder="YYYY. MM. DD"
+          class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-bold text-slate-800 w-28 font-eng-round focus:outline-none focus:ring-2 focus:ring-indigo-500">
+      </div>
+    </div>
+
+    <!-- 2행: 점수 입력 행 ('점수' 라벨 + A~D 점수 입력 + 총점 배지) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+      <div class="flex flex-wrap items-center gap-2.5">
+        <span
+          class="bg-slate-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg min-w-[74px] text-center">점수</span>
+
+        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+          <span>영역 A</span>
+          <input type="number" id="ctrl-scoreA" min="0" max="5" value="4" oninput="handleInputChange()"
+            class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-center text-slate-800 w-14 font-eng-round focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span id="ctrl-maxA" class="text-[11px] text-slate-400 font-eng-round">/5</span>
+        </label>
+
+        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+          <span>영역 B</span>
+          <input type="number" id="ctrl-scoreB" min="0" max="5" value="5" oninput="handleInputChange()"
+            class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-center text-slate-800 w-14 font-eng-round focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span id="ctrl-maxB" class="text-[11px] text-slate-400 font-eng-round">/5</span>
+        </label>
+
+        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+          <span>영역 C</span>
+          <input type="number" id="ctrl-scoreC" min="0" max="5" value="5" oninput="handleInputChange()"
+            class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-center text-slate-800 w-14 font-eng-round focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span id="ctrl-maxC" class="text-[11px] text-slate-400 font-eng-round">/5</span>
+        </label>
+
+        <label class="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+          <span>영역 D</span>
+          <input type="number" id="ctrl-scoreD" min="0" max="5" value="5" oninput="handleInputChange()"
+            class="border border-slate-300 rounded-lg px-2 py-1 text-xs font-extrabold text-center text-slate-800 w-14 font-eng-round focus:outline-none focus:ring-2 focus:ring-indigo-500">
+          <span id="ctrl-maxD" class="text-[11px] text-slate-400 font-eng-round">/5</span>
+        </label>
+
+        <span id="ctrl-total-pill"
+          class="bg-slate-100 text-slate-700 text-xs font-extrabold px-3 py-1.5 rounded-lg font-eng-round">
+          총점 19점 (95%)
+        </span>
+      </div>
+
+      <span class="text-[11px] text-slate-400 font-medium">* 본문 학습총평 텍스트도 직접 클릭하여 수정 가능</span>
+    </div>
+  </div>
+
+  <!-- ==================== [페이지 1] 성취 지표 및 상세 도표 영역 ==================== -->
+  <div class="a4-page flex flex-col justify-between page-1">
+
+    <div class="space-y-6">
+      <!-- 헤더 섹션 (높이가 동일한 좌우 쌍둥이 카드 디자인) -->
+      <div
+        class="flex flex-col sm:flex-row print-header-row justify-between items-stretch gap-5 border-b border-slate-100 pb-5">
+
+        <!-- 좌측 카드: 학원 정보 및 타이틀 정보 -->
+        <div
+          class="flex-1 bg-amber-50/50 border border-amber-200/60 rounded-2xl px-6 py-4 flex flex-col justify-center space-y-1">
+          <h3 class="text-amber-700 font-extrabold text-xs tracking-wider">ERC 영어독서클럽</h3>
+          <h1 class="text-slate-800 font-black text-2xl md:text-3xl tracking-tight leading-none">성취도 분석 리포트</h1>
+          <p class="text-slate-500 text-[11px] font-bold font-eng-round">응시과목: <span id="subject-name">Speed Phonics 3
+              (Placement Test)</span></p>
+        </div>
+
+        <!-- 우측 카드: 학생 / 날짜 정보 카드 -->
+        <div
+          class="bg-amber-50/50 border border-amber-200/60 rounded-2xl px-6 py-4 min-w-[210px] text-sm text-slate-700 flex flex-col justify-center">
+          <table class="w-full">
+            <tbody>
+              <tr class="h-6">
+                <td class="text-slate-400 font-bold text-xs font-eng-round">Student:</td>
+                <td id="student-name-p1" class="font-extrabold text-slate-800 text-right text-sm">초2 이원빈</td>
+              </tr>
+              <tr class="h-6">
+                <td class="text-slate-400 font-bold text-xs font-eng-round">Date:</td>
+                <td id="exam-date" class="font-bold text-slate-800 text-right text-sm font-eng-round">2026. 06. 19</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 첫 번째 행: 종합 성취도 원형 차트 & 파트별 성취 바 -->
+      <div class="grid grid-cols-1 md:grid-cols-12 print-grid-12 gap-5 pt-1">
+
+        <!-- 종합 성취도 서클 게이지 (4/12 분할) -->
+        <div
+          class="md:col-span-4 print-col-4 bg-indigo-50/30 border border-indigo-100/50 rounded-2xl p-5 flex flex-col items-center justify-center text-center">
+          <h3 class="text-indigo-600 font-extrabold text-xs tracking-wider mb-4 font-eng-title">TOTAL ACHIEVEMENT</h3>
+
+          <!-- 원형 차트 그래픽 구현 (SVG) -->
+          <div class="relative flex items-center justify-center w-32 h-32 mb-3">
+            <svg class="w-full h-full transform -rotate-90" viewBox="0 0 100 100">
+              <!-- 배경 회색 원선 -->
+              <circle cx="50" cy="50" r="42" stroke="#EEF2F6" stroke-width="8" fill="transparent" />
+              <!-- 성취 백분율을 반영한 파란색 원선 -->
+              <circle id="total-circle" cx="50" cy="50" r="42" stroke="#5551FF" stroke-width="8"
+                stroke-dasharray="263.89" stroke-dashoffset="5.28" fill="transparent" class="progress-ring__circle"
+                stroke-linecap="round" />
+            </svg>
+            <!-- 도넛 정중앙 퍼센트 표기 -->
+            <span id="total-percent" class="absolute text-3xl font-extrabold text-slate-800 font-eng-title">95%</span>
+          </div>
+
+          <p class="text-slate-500 text-xs font-bold mb-2">종합 점수: <span id="total-score"
+              class="text-indigo-600 font-extrabold text-sm font-eng-round">19</span> / <span id="total-max">20</span>점
+          </p>
+          <div id="total-level-badge"
+            class="bg-emerald-100/80 text-emerald-700 text-xs font-bold px-4 py-1 rounded-full border border-emerald-200">
+            수준: 최우수 (Excellent)
+          </div>
+        </div>
+
+        <!-- 파트별 막대 그래프 평가 영역 (8/12 분할) -->
+        <div
+          class="md:col-span-8 print-col-8 border border-slate-100 bg-slate-50/20 rounded-2xl p-5 flex flex-col justify-center space-y-4">
+          <h3 class="text-slate-800 font-bold text-sm flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+            파트별 종합 평가 (Part Overview)
+          </h3>
+
+          <!-- Part 1 게이지 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-end text-xs">
+              <span class="text-slate-700 font-bold"><span id="part1-title">Part 1. 듣기 및 음소 변별력</span> <span
+                  id="part1-sub" class="text-slate-400 font-bold font-eng-round text-[11px]">(Listening & Phonemic
+                  Discrimination)</span></span>
+              <span class="text-slate-800 font-extrabold text-sm font-eng-round"><span id="part1-score">9</span> / <span
+                  id="part1-max">10</span> <span id="part1-percent" class="text-indigo-600">(90%)</span></span>
+            </div>
+            <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+              <div id="part1-bar"
+                class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-full rounded-full transition-all duration-300"
+                style="width: 90%;"></div>
+            </div>
+          </div>
+
+          <!-- Part 2 게이지 -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between items-end text-xs">
+              <span class="text-slate-700 font-bold"><span id="part2-title">Part 2. 모음 규칙 및 단어 철자 쓰기</span> <span
+                  id="part2-sub" class="text-slate-400 font-bold font-eng-round text-[11px]">(Vowel Patterns &
+                  Spelling)</span></span>
+              <span class="text-slate-800 font-extrabold text-sm font-eng-round"><span id="part2-score">10</span> /
+                <span id="part2-max">10</span> <span id="part2-percent" class="text-indigo-600">(100%)</span></span>
+            </div>
+            <div class="w-full bg-slate-100 h-4 rounded-full overflow-hidden">
+              <div id="part2-bar"
+                class="bg-gradient-to-r from-indigo-500 to-indigo-600 h-full rounded-full transition-all duration-300"
+                style="width: 100%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 두 번째 행: 영역별 성취 세부 분석 테이블 -->
+      <div class="space-y-3">
+        <h3 class="text-slate-800 font-bold text-sm flex items-center gap-2">
+          <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+          영역별 세부 도표 (Detailed Domain Breakdown)
+        </h3>
+
+        <div class="overflow-hidden border border-slate-200/80 rounded-xl shadow-sm">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-indigo-600 text-white font-bold h-10 text-center">
+                <th class="px-4 py-2 w-1/2 text-left font-semibold">평가 영역 (Domain)</th>
+                <th class="px-3 py-2 font-semibold">관련 문항</th>
+                <th class="px-3 py-2 font-semibold">만점</th>
+                <th class="px-3 py-2 font-semibold">점수</th>
+                <th class="px-3 py-2 font-semibold">성취 등급</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- Domain A -->
+              <tr class="hover:bg-slate-50/50">
+                <td class="px-4 py-3">
+                  <div id="domainA-title" class="font-bold text-slate-800">[영역 A] 이중모음·r-통제 모음 청취 식별</div>
+                  <div id="domainA-desc" class="text-[10px] text-slate-400 font-medium mt-0.5">단어를 듣고 알맞은 모음 철자(ai, oa,
+                    er, ee, oi 등) 청취 및 구별</div>
+                </td>
+                <td id="domainA-items" class="px-3 py-3 text-center text-slate-500 font-medium font-eng-round">1~5번</td>
+                <td id="domainA-max" class="px-3 py-3 text-center text-slate-700 font-medium font-eng-round">5</td>
+                <td id="domainA-score" class="px-3 py-3 text-center text-indigo-600 font-medium font-eng-round">4</td>
+                <td class="px-3 py-3 text-center">
+                  <span id="domainA-badge"
+                    class="bg-amber-100 text-amber-700 px-3.5 py-1 rounded-full font-bold text-[10px] font-eng-round">Good</span>
+                </td>
+              </tr>
+              <!-- Domain B -->
+              <tr class="hover:bg-slate-50/50">
+                <td class="px-4 py-3">
+                  <div id="domainB-title" class="font-bold text-slate-800">[영역 B] 이중자음·끝소리 자음 결합 단어 철자 쓰기</div>
+                  <div id="domainB-desc" class="text-[10px] text-slate-400 font-medium mt-0.5">그림 어휘(pond, photo, thick,
+                    king, wash 등)를 인지하고 정확한 철자 완성 쓰기</div>
+                </td>
+                <td id="domainB-items" class="px-3 py-3 text-center text-slate-500 font-medium font-eng-round">16~20번
+                </td>
+                <td id="domainB-max" class="px-3 py-3 text-center text-slate-700 font-medium font-eng-round">5</td>
+                <td id="domainB-score" class="px-3 py-3 text-center text-indigo-600 font-medium font-eng-round">5</td>
+                <td class="px-3 py-3 text-center">
+                  <span id="domainB-badge"
+                    class="bg-emerald-100 text-emerald-700 px-3.5 py-1 rounded-full font-bold text-[10px] font-eng-round">Excellent</span>
+                </td>
+              </tr>
+              <!-- Domain C -->
+              <tr class="hover:bg-slate-50/50">
+                <td class="px-4 py-3">
+                  <div id="domainC-title" class="font-bold text-slate-800">[영역 C] 이중모음 패턴 매칭 및 소리 연결</div>
+                  <div id="domainC-desc" class="text-[10px] text-slate-400 font-medium mt-0.5">제시된 모음 철자(ea, oi, er, or,
+                    ow)와 동일한 소리를 가진 그림 연결</div>
+                </td>
+                <td id="domainC-items" class="px-3 py-3 text-center text-slate-500 font-medium font-eng-round">11~15번
+                </td>
+                <td id="domainC-max" class="px-3 py-3 text-center text-slate-700 font-medium font-eng-round">5</td>
+                <td id="domainC-score" class="px-3 py-3.5 text-center text-indigo-600 font-medium font-eng-round">5</td>
+                <td class="px-3 py-3.5 text-center">
+                  <span id="domainC-badge"
+                    class="bg-emerald-100 text-emerald-700 px-3.5 py-1.5 rounded-full font-bold text-[10px] font-eng-round">Excellent</span>
+                </td>
+              </tr>
+              <!-- Domain D -->
+              <tr class="hover:bg-slate-50/50">
+                <td class="px-4 py-3">
+                  <div id="domainD-title" class="font-bold text-slate-800">[영역 D] 이중자음 단어 철자 쓰기 (Spelling)</div>
+                  <div id="domainD-desc" class="text-[10px] text-slate-400 font-medium mt-0.5">그림 어휘(pond, thick, wash
+                    등)를 인지하고 정확한 철자 완성</div>
+                </td>
+                <td id="domainD-items" class="px-3 py-3 text-center text-slate-500 font-medium font-eng-round">16~20번
+                </td>
+                <td id="domainD-max" class="px-3 py-3 text-center text-slate-700 font-medium font-eng-round">5</td>
+                <td id="domainD-score" class="px-3 py-3.5 text-center text-indigo-600 font-medium font-eng-round">5</td>
+                <td class="px-3 py-3.5 text-center">
+                  <span id="domainD-badge"
+                    class="bg-emerald-100 text-emerald-700 px-3.5 py-1.5 rounded-full font-bold text-[10px] font-eng-round">Excellent</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- 테이블 범례 안내란 -->
+        <div class="flex justify-end items-center space-x-4 text-[10px] text-slate-500 font-semibold pt-0.5">
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            Excellent: 성취율 90% 이상
+          </span>
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+            Good: 성취율 70% ~ 89%
+          </span>
+          <span class="flex items-center gap-1">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            Developing: 성취율 70% 미만
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 푸터 간이 영역 (페이지 1 하단) -->
+    <div
+      class="border-t border-slate-100 pt-3 flex justify-between items-center text-slate-400 text-[10px] font-semibold">
+      <span>ERC ENGLISH READING CLUB</span>
+      <span class="font-eng-round">Page 1 of 2</span>
+    </div>
+
+  </div>
+
+
+  <!-- ==================== [페이지 2] 학습총평 및 가이드 단독 영역 ==================== -->
+  <div class="a4-page flex flex-col justify-between page-2">
+
+    <div class="flex-1 flex flex-col space-y-5 min-h-0">
+      <!-- 페이지 2 헤더 영역 -->
+      <div class="flex justify-between items-center border-b border-slate-100 pb-4 shrink-0">
+        <div class="flex items-center space-x-2">
+          <span class="w-1.5 h-4 bg-indigo-600 rounded-sm"></span>
+          <h3 class="text-slate-800 font-bold text-base">종합 학습총평 및 피드백 (Comprehensive Feedback)</h3>
+        </div>
+        <span id="student-name-p2" class="text-xs font-semibold text-slate-400">초2 이원빈</span>
+      </div>
+
+      <!-- 학습총평 메인 카드 (남은 세로 공간 전체 차지) -->
+      <div class="flex-1 flex flex-col bg-slate-50/70 border border-slate-200/80 rounded-2xl p-6 space-y-4 min-h-0">
+
+        <!-- 1. 영역별 성취 수준 분석 -->
+        <div class="shrink-0">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="inline-block bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-0.5 rounded-md">영역별 성취
+              수준 분석</span>
+            <div class="no-print flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 font-medium">* 본문 클릭 시 직접 수정 가능</span>
+              <button type="button" onclick="generateAnalysisText()"
+                class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-[10px] font-bold px-2.5 py-0.5 rounded-md transition flex items-center gap-1 cursor-pointer">
+                <span>✨ 자동 추천</span>
+              </button>
+            </div>
+          </div>
+          <p id="feedback-analysis" contenteditable="true"
+            class="text-[13.5px] leading-relaxed font-medium outline-none focus:bg-white focus:ring-2 focus:ring-indigo-300 rounded p-1.5 -m-1.5 transition">
+            초2 이원빈 학생은 이번 <strong>Speed Phonics 3</strong> 성취도 평가에서 <strong>총점 39점(98%)</strong>으로 대단히 우수하고 고른 성취도를
+            보여주었습니다.
+          </p>
+        </div>
+
+        <!-- 2. 수업 태도 및 학습 역량 (클릭형 별점 5점 척도: 위 3개 학습 역량 + 아래 3개 수업 태도) -->
+        <div class="border-t border-slate-200/60 pt-3 shrink-0">
+          <div class="flex items-center justify-between mb-2">
+            <span class="inline-block bg-sky-100 text-sky-800 text-xs font-bold px-2 py-0.5 rounded-md">수업 태도 및 학습
+              역량 (Class Attitude & Learning Skills)</span>
+            <span class="no-print text-[10px] text-slate-400 font-medium">* 별을 클릭하면 노란색으로 점수가 반영됩니다</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2.5">
+            <!-- [윗줄: 학습 역량 3개] -->
+            <!-- 1. 읽기 유창성 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">읽기 유창성</span>
+              <div class="flex items-center gap-0.5" data-star-group="fluency">
+                <button type="button" onclick="setStars('fluency', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('fluency', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('fluency', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('fluency', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('fluency', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+            <!-- 2. 음소 적용력 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">음소 적용력</span>
+              <div class="flex items-center gap-0.5" data-star-group="phonicsApp">
+                <button type="button" onclick="setStars('phonicsApp', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('phonicsApp', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('phonicsApp', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('phonicsApp', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('phonicsApp', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+            <!-- 3. 철자 정확도 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">철자 정확도</span>
+              <div class="flex items-center gap-0.5" data-star-group="spellingAcc">
+                <button type="button" onclick="setStars('spellingAcc', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('spellingAcc', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('spellingAcc', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('spellingAcc', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('spellingAcc', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+
+            <!-- [아랫줄: 수업 태도 3개] -->
+            <!-- 4. 수업 집중도 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">수업 집중도</span>
+              <div class="flex items-center gap-0.5" data-star-group="focus">
+                <button type="button" onclick="setStars('focus', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('focus', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('focus', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('focus', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('focus', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+            <!-- 5. 수업 참여성 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">수업 참여성</span>
+              <div class="flex items-center gap-0.5" data-star-group="participation">
+                <button type="button" onclick="setStars('participation', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('participation', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('participation', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('participation', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('participation', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+            <!-- 6. 과제 성실성 -->
+            <div
+              class="bg-white border border-slate-200/70 rounded-xl px-3 py-2 flex flex-col items-center justify-center shadow-2xs">
+              <span class="text-xs font-bold text-slate-700 mb-1">과제 성실성</span>
+              <div class="flex items-center gap-0.5" data-star-group="homework">
+                <button type="button" onclick="setStars('homework', 1)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('homework', 2)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('homework', 3)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('homework', 4)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+                <button type="button" onclick="setStars('homework', 5)"
+                  class="text-amber-400 text-lg leading-none hover:scale-110 transition cursor-pointer focus:outline-none">★</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. 다음 단계 B레벨 독서 유창성 및 방향성 제시 -->
+        <div id="feedback-next-section" class="hidden border-t border-slate-200/60 pt-3 shrink-0">
+          <span id="feedback-next-title" contenteditable="true"
+            class="inline-block bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-md mb-1.5 outline-none focus:ring-2 focus:ring-amber-300">다음
+            단계 [B Level] 리딩 학습 방향</span>
+          <p id="feedback-next-intro" contenteditable="true"
+            class="text-[13.5px] leading-relaxed font-medium outline-none focus:bg-white focus:ring-2 focus:ring-indigo-300 rounded p-1 -m-1 transition">
+            원빈 학생은 파닉스 규칙을 완벽하게 습득함에 따라, <strong>다음 단계인 [B 레벨]을 통해 본격적인 영어 독서(Reading) 단계로 전환</strong>을 시작합니다.
+          </p>
+          <ul id="feedback-next-list" contenteditable="true"
+            class="text-[13.5px] text-slate-600 mt-2 ml-2 list-disc space-y-1 font-medium pl-3 outline-none focus:bg-white focus:ring-2 focus:ring-indigo-300 rounded p-1">
+            <li>이중모음과 r-통제 모음, 이중자음 패턴으로 이루어진 어휘들의 소리와 결합 규칙을 자동화하여 읽고 쓰는 연습을 지속합니다.</li>
+          </ul>
+        </div>
+
+        <!-- 4. 선생님 총평 (Teacher's comment) - 글 분량과 무관하게 남은 박스 높이 유지 -->
+        <div class="flex-1 flex flex-col border-t border-slate-200/60 pt-3 min-h-[160px]">
+          <div class="flex items-center justify-between mb-1.5 shrink-0">
+            <span class="inline-block bg-emerald-100 text-emerald-800 text-xs font-bold px-2 py-0.5 rounded-md">선생님
+              총평 (Teacher's comment)</span>
+            <div class="no-print flex items-center gap-2">
+              <span class="text-[10px] text-slate-400 font-medium">* 본문 클릭 시 직접 수정 가능</span>
+              <button type="button" onclick="generateTeacherComment()"
+                class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[10px] font-bold px-2.5 py-0.5 rounded-md transition flex items-center gap-1 cursor-pointer">
+                <span>✨ 자동 추천</span>
+              </button>
+            </div>
+          </div>
+          <p id="feedback-comment" contenteditable="true"
+            class="flex-1 text-[13.5px] leading-relaxed font-medium outline-none bg-white/60 focus:bg-white border border-slate-200/60 focus:ring-2 focus:ring-emerald-300 rounded-xl p-3 overflow-y-auto transition">
+            원빈이는 <strong>복잡한 이중모음과 이중자음의 고유 음가를 명확하게 인지</strong>하고 있습니다.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 푸터 로고 브랜드 영역 -->
+    <div class="border-t border-slate-100 pt-4 mt-4 flex justify-between items-center shrink-0">
+      <span class="text-slate-400 text-[10px] font-semibold font-eng-round">ERC ENGLISH READING CLUB</span>
+      <span class="text-slate-800 font-black text-sm tracking-tight font-eng-round">ERC 영어독서클럽</span>
+    </div>
+
+  </div>
+
+  <!-- =========================================================================
+       [교재별 프리셋 & 자동 계산 엔진]
+       ========================================================================= -->
+  <script>
+    // 교재별 평가 구조 프리셋 정의
+    const COURSE_PRESETS = {
+      sp2: {
+        subjectName: "Speed Phonics 1, 2",
+        part1: { title: "Part 1. 기초 음가 및 단모음", sub: "(Placement Test)" },
+        part2: { title: "Part 2. 장모음 및 음소 분석", sub: "(Progress Test)" },
+        domains: {
+          A: { title: "[영역 A] 알파벳 인지 및 음가", desc: "알파벳 대소문자 매칭, 단어의 첫소리(Beginning) 청취 및 연결", items: "1~15번", max: 15, defaultScore: 14 },
+          B: { title: "[영역 B] 단모음 단어(CVC) 철자", desc: "자음+모음+자음 단어 이미지를 인지하고 첫 자음 철자 기입", items: "16~20번", max: 5, defaultScore: 5 },
+          C: { title: "[영역 C] 장모음 소리 인식 및 구별", desc: "Silent e(매직 e) 소리 규칙 인식 및 단/장모음 단어 청취 식별", items: "1~10번", max: 10, defaultScore: 10 },
+          D: { title: "[영역 D] 장모음 끝소리 변별 및 패턴 분류 쓰기", desc: "장모음 단어의 끝소리 차이 구별(11~15번) 및 모음 규칙(-a-, -i-, -o-, -u-)별 분류 및 철자 쓰기", items: "11~20번", max: 10, defaultScore: 10 }
+        },
+        nextLevel: "B Level",
+        nextList: [
+          `알파벳의 <strong>대표 음가와 단모음(CVC) 패턴으로 이루어진 3글자 단어</strong>들의 소리와 결합 규칙을 자동화하여 읽고 쓰는 연습을 지속합니다.`,
+          `문장의 가독성을 대폭 향상해 주는 고빈도 어휘인 <strong>약 80여 개의 Sight Words</strong>를 빈번히 노출하여 자연스럽게 인지하고 암기하도록 합니다.`,
+          `개별 단어를 나열하여 스스로 <strong>간단한 기초 문장을 구성해 보고 영어의 어순 감각</strong>을 익히는 활동을 진행합니다.`,
+          `문장의 가독성과 리딩 유창성을 향상시키기 위해, 의미 단위에 맞춰 올바르게 <strong>끊어 읽기(Chunking)</strong>를 하고, 마침표나 물음표 등 문장부호의 어조를 살려 소리 내어 낭독하는 연습을 병행합니다.`
+        ]
+      },
+      sp3: {
+        subjectName: "Speed Phonics 3",
+        part1: { title: "Part 1. 이중모음·r-모음 및 철자 쓰기", sub: "(Placement Test)" },
+        part2: { title: "Part 2. 이중자음 및 끝소리 자음 결합 분석", sub: "(Progress Test 2)" },
+        domains: {
+          A: { title: "[영역 A] 이중모음·r-모음 청취 및 소리 매칭", desc: "단어를 듣고 알맞은 모음 철자(ai, oa, er, ee, oi 등) 구별 및 동일 모음 소리 그림 연결", items: "1~15번", max: 15, defaultScore: 14 },
+          B: { title: "[영역 B] 이중자음·끝소리 자음 결합 단어 철자 쓰기", desc: "그림 어휘(pond, photo, thick, king, wash 등)를 인지하고 정확한 철자 완성 쓰기", items: "16~20번", max: 5, defaultScore: 5 },
+          C: { title: "[영역 C] 이중자음·끝소리 자음 결합 청취 및 식별", desc: "단어를 듣고 알맞은 자음 철자(wh, ph, ch, ank, ing, sh, th 등) 및 어휘 그림 변별", items: "1~10번", max: 10, defaultScore: 10 },
+          D: { title: "[영역 D] 이중자음·끝소리 자음 결합 소리 매칭 및 쓰기", desc: "제시된 자음 철자(ank, ant, ch, sh, th) 소리 연결(11~15번) 및 그림 어휘 철자 완성 쓰기(16~20번)", items: "11~20번", max: 10, defaultScore: 10 }
+        },
+        nextLevel: "B Level",
+        nextList: [
+          `이중모음과 r-모음(ar, er, ir, or, ur), 이중자음 및 끝소리 자음 결합(-nk, -nt, -ng 등) 패턴으로 이루어진 어휘들의 소리와 결합 규칙을 자동화하여 읽고 쓰는 연습을 지속합니다.`,
+          `문장의 가독성을 대폭 향상해 주는 고빈도 어휘인 <strong>약 80여 개의 Sight Words</strong>를 빈번히 노출하여 자연스럽게 인지하고 암기하도록 합니다.`,
+          `개별 단어를 나열하여 스스로 <strong>간단한 기초 문장을 구성해 보고 영어의 어순 감각</strong>을 익히는 활동을 진행합니다.`,
+          `문장의 가독성과 리딩 유창성을 향상시키기 위해, 의미 단위에 맞춰 올바르게 <strong>끊어 읽기(Chunking)</strong>를 하고, 마침표나 물음표 등 문장부호의 어조를 살려 소리 내어 낭독하는 연습을 병행합니다.`
+        ]
+      }
+    };
+
+    // 학생 호칭 추출 (예: "초2 이원빈" -> full: "초2 이원빈", nameOnly: "이원빈", firstName: "원빈")
+    function parseStudentNames(rawStr) {
+      const trimmed = (rawStr || "학생").trim();
+      const parts = trimmed.split(/\s+/);
+      const nameOnly = parts[parts.length - 1];
+      const firstName = nameOnly.length >= 3 ? nameOnly.slice(1) : nameOnly;
+      return { full: trimmed, nameOnly, firstName };
+    }
+
+    // 현재 입력된 점수 및 영역별 상태 계산 헬퍼
+    function getCurrentMetrics() {
+      const courseKey = document.getElementById('ctrl-course').value;
+      const preset = COURSE_PRESETS[courseKey];
+      const studentRaw = document.getElementById('ctrl-student').value;
+      const scores = {};
+      const domainPcts = {};
+      let totalScore = 0;
+      let totalMax = 0;
+
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const maxVal = preset.domains[key].max;
+        let val = parseInt(document.getElementById(`ctrl-score${key}`).value, 10);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > maxVal) val = maxVal;
+        scores[key] = { score: val, max: maxVal };
+        domainPcts[key] = Math.round((val / maxVal) * 100);
+        totalScore += val;
+        totalMax += maxVal;
+      });
+
+      const totalPct = Math.round((totalScore / totalMax) * 100);
+      return { courseKey, preset, studentRaw, scores, domainPcts, totalScore, totalMax, totalPct };
+    }
+
+    // 영역별 성취 수준 분석 자동 추천 생성 함수 (5단계 세분화: 90% / 80% / 70% / 60% / 50% 이하)
+    function generateAnalysisText() {
+      const { courseKey, preset, studentRaw, scores, domainPcts, totalScore, totalPct } = getCurrentMetrics();
+      const { full } = parseStudentNames(studentRaw);
+
+      // 교재별 영역 핵심 요약 이름 정의
+      const domainSummary = courseKey === 'sp3'
+        ? {
+          A: `이중모음과 r-모음(ai, oa, er, ee, oi 등) 청취 영역(${domainPcts.A}%)`,
+          B: `이중자음·끝소리 자음 결합 단어 철자 쓰기 영역(${domainPcts.B}%)`,
+          C: `이중자음·끝소리 자음 결합(wh, ph, ch, ank, ing 등) 청취 식별 영역(${domainPcts.C}%)`,
+          D: `이중자음·끝소리 자음 결합 소리 매칭 및 쓰기 영역(${domainPcts.D}%)`
+        }
+        : {
+          A: `알파벳 대표 음가와 첫소리 구별 영역(${domainPcts.A}%)`,
+          B: `단모음 단어(CVC) 철자 쓰기 영역(${domainPcts.B}%)`,
+          C: `장모음(매직 e) 소리 인식 및 구별 영역(${domainPcts.C}%)`,
+          D: `장모음 끝소리 변별 및 패턴 분류 쓰기 영역(${domainPcts.D}%)`
+        };
+
+      // 가장 높은 영역(강점)과 가장 낮은 영역(보완) 자동 추출
+      const sortedKeys = ['A', 'B', 'C', 'D'].sort((a, b) => domainPcts[b] - domainPcts[a]);
+      const bestKey = sortedKeys[0];
+      const worstKey = sortedKeys[sortedKeys.length - 1];
+
+      const coreFocusText = courseKey === 'sp3'
+        ? "이중모음·r-모음(ai, oa, er, or 등)과 이중자음·끝소리 자음 결합(sh, th, ank, ing 등)"
+        : "알파벳 대표 음가와 단모음(CVC)·장모음(매직 e)";
+
+      if (totalPct >= 90) {
+        // [1단계: 90% 이상 - 최우수]
+        if (courseKey === 'sp3') {
+          const pctBCD = Math.round(((scores.B.score + scores.C.score + scores.D.score) / (scores.B.max + scores.C.max + scores.D.max)) * 100);
+          document.getElementById('feedback-analysis').innerHTML =
+            `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>을 기록하며, 심화 파닉스 규칙을 매우 정확하게 익혔음을 보여주었습니다. ` +
+            `원어민 발음을 듣고 <strong>이중모음과 r-모음(ai, oa, er, ee, oi 등)</strong>을 구별하는 듣기 영역(${domainPcts.A}%)과, <strong>이중자음·끝소리 자음 결합(wh, ph, ch, sh, th, ank, ing 등)</strong>을 소리로 구별하고 정확한 스펠링으로 완성하는 쓰기 영역(${pctBCD}%) 모두 흔들림 없는 실력을 발휘했습니다. ` +
+            `배운 파닉스 규칙을 바탕으로 낯선 단어도 스스로 읽고 쓸 수 있는 탄탄한 기본기가 잘 갖추어져 있습니다.`;
+        } else {
+          const pctBCD = Math.round(((scores.B.score + scores.C.score + scores.D.score) / (scores.B.max + scores.C.max + scores.D.max)) * 100);
+          document.getElementById('feedback-analysis').innerHTML =
+            `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>을 기록하며, 기초 파닉스 음가와 모음 규칙을 매우 탄탄하게 익혔음을 보여주었습니다. ` +
+            `<strong>알파벳 대표 음가와 첫소리 구별(${domainPcts.A}%)</strong>은 물론, <strong>단모음(CVC) 철자 쓰기와 장모음(매직 e) 소리·끝소리 변별 영역(${pctBCD}%)</strong>까지 빠짐없이 정확하게 해결했습니다. ` +
+            `소리와 철자의 연결 원리를 명확히 이해하고 있어 본격적인 영어 단어 읽기로 나아갈 준비가 잘 되어 있습니다.`;
+        }
+      } else if (totalPct >= 80) {
+        // [2단계: 80% ~ 89% - 우수]
+        document.getElementById('feedback-analysis').innerHTML =
+          `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>으로 전반적인 파닉스 이해도가 매우 안정적입니다. ` +
+          `특히 <strong>${domainSummary[bestKey]}</strong>에서는 높은 정확도로 문제를 해결했으나, <strong>${domainSummary[worstKey]}</strong>에서는 비슷한 소리나 철자를 구별하는 과정에서 일부 오답이 있었습니다. ` +
+          `앞으로 해당 영역의 핵심 음가들을 비교하며 소리 내어 읽고 써보는 연습을 가볍게 더한다면 전 영역에서 최상위권의 완성도를 갖출 수 있습니다.`;
+      } else if (totalPct >= 70) {
+        // [3단계: 70% ~ 79% - 양호]
+        document.getElementById('feedback-analysis').innerHTML =
+          `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>을 기록하며 주요 파닉스 음가 규칙을 양호하게 이해하고 있습니다. ` +
+          `<strong>${domainSummary[bestKey]}</strong>에서는 좋은 성취를 보였으나, <strong>${domainSummary[worstKey]}</strong>에서는 소리를 듣고 철자로 옮기는 응용 과정에서 일부 혼동이 확인되었습니다. ` +
+          `헷갈리기 쉬운 음소 패턴을 중심으로 원어민 발음을 듣고 따라 읽으며 철자를 직접 써보는 집중 복습을 진행하면 실력이 한 단계 도약할 것입니다.`;
+      } else if (totalPct >= 60) {
+        // [4단계: 60% ~ 69% - 기초 다지기]
+        document.getElementById('feedback-analysis').innerHTML =
+          `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>을 기록하며 파닉스 규칙을 익혀가는 과정을 보여주었습니다. ` +
+          `<strong>${domainSummary[bestKey]}</strong>에서는 긍정적인 이해도를 보였지만, <strong>${domainSummary[worstKey]}</strong>을 비롯한 여러 음소 조합에서 소리와 철자를 정확히 연결하는 데 다소 시간이 걸렸습니다. ` +
+          `${coreFocusText}의 대표 어휘를 반복 청취하고, 그림을 보며 철자를 완성하는 기초 훈련을 꾸준히 병행해 나갈 계획입니다.`;
+      } else {
+        // [5단계: 59% 이하 (50%대 포함) - 집중 기초 복습]
+        document.getElementById('feedback-analysis').innerHTML =
+          `${full} 학생은 이번 <strong>${preset.subjectName}</strong> 성취도 평가에서 <strong>총점 ${totalScore}점(${totalPct}%)</strong>을 기록하여, 핵심 파닉스 규칙에 대한 체계적인 기초 복습이 필요한 단계로 진단되었습니다. ` +
+          `특히 <strong>${domainSummary[worstKey]}</strong>에서 개별 음가를 구별하고 스펠링으로 표현하는 데 어려움을 보였습니다. ` +
+          `부담을 줄이고 ${coreFocusText}의 가장 기본이 되는 소리 규칙부터 원어민 음원과 함께 천천히 익히며 읽기·쓰기 자신감을 차근차근 키워나가겠습니다.`;
+      }
+    }
+
+    // 선생님 총평 (Teacher's comment) 자동 추천 생성 함수
+    function generateTeacherComment() {
+      const { courseKey, studentRaw, domainPcts, totalPct } = getCurrentMetrics();
+      const { firstName } = parseStudentNames(studentRaw);
+
+      const phonicsSkillDesc = courseKey === 'sp3'
+        ? "이중모음과 r-모음, 이중자음 및 끝소리 자음 결합의 고유 음가를 명확하게 인지"
+        : "개별 알파벳 대표 음가와 단모음·장모음의 소리 규칙을 명확하게 인지";
+
+      const writingSkillDesc = domainPcts.B >= 80 && domainPcts.D >= 80
+        ? "배운 규칙을 적용해 단어를 소리 내어 읽고 철자로 정확히 표현하는 능력"
+        : "소리를 듣고 단어를 변별하며 철자 규칙을 익혀나가는 성실한 학습 자세";
+
+      let closingSentence = `탄탄하게 쌓아 올린 기초 인지력 위에 이와 같은 성실성이 지속된다면, 앞으로 이어질 과정에서도 ${firstName}이가 보여줄 발전과 성장이 대단히 기대됩니다.`;
+      if (totalPct < 80) {
+        closingSentence = `수업 시간마다 포기하지 않고 끝까지 해내려는 긍정적인 태도가 돋보이므로, 부족한 음가와 철자 쓰기를 조금만 더 보완한다면 한층 더 자신감 있게 성장할 것입니다.`;
+      }
+
+      document.getElementById('feedback-comment').innerHTML =
+        `${firstName}이는 <strong>${phonicsSkillDesc}</strong>하고 있으며, <strong>${writingSkillDesc}</strong>이 돋보입니다. ` +
+        `평소 수업에 집중하는 학습 태도와 스스로 소리를 분석해내는 학습 능력이 뛰어나 <strong>주어진 단계에 맞추어 성실하게 잘 학습</strong>해 나가고 있습니다. ` +
+        closingSentence;
+    }
+
+    // 교재 변경 시 실행
+    function handleCourseChange() {
+      const courseKey = document.getElementById('ctrl-course').value;
+      const preset = COURSE_PRESETS[courseKey];
+
+      // 상단 컨트롤 입력창 만점 및 기본 점수 세팅
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const input = document.getElementById(`ctrl-score${key}`);
+        input.max = preset.domains[key].max;
+        input.value = preset.domains[key].defaultScore;
+        document.getElementById(`ctrl-max${key}`).textContent = `/${preset.domains[key].max}`;
+      });
+
+      handleInputChange();
+    }
+
+    // 입력값 변경 시 실시간 리포트 렌더링
+    function handleInputChange() {
+      const courseKey = document.getElementById('ctrl-course').value;
+      const preset = COURSE_PRESETS[courseKey];
+      const studentRaw = document.getElementById('ctrl-student').value;
+      const examDate = document.getElementById('ctrl-date').value;
+
+      // 점수 보정 (0 ~ max 범위 유지)
+      const scores = {};
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const maxVal = preset.domains[key].max;
+        let val = parseInt(document.getElementById(`ctrl-score${key}`).value, 10);
+        if (isNaN(val) || val < 0) val = 0;
+        if (val > maxVal) val = maxVal;
+        scores[key] = { score: val, max: maxVal };
+      });
+
+      // 1. 헤더 및 파트명/영역명 업데이트
+      document.getElementById('subject-name').textContent = preset.subjectName;
+      document.getElementById('student-name-p1').textContent = studentRaw;
+      document.getElementById('student-name-p2').textContent = studentRaw;
+      document.getElementById('exam-date').textContent = examDate;
+
+      document.getElementById('part1-title').textContent = preset.part1.title;
+      document.getElementById('part1-sub').textContent = preset.part1.sub;
+      document.getElementById('part2-title').textContent = preset.part2.title;
+      document.getElementById('part2-sub').textContent = preset.part2.sub;
+
+      // 2. 점수 합산 및 백분율 계산
+      const part1Score = scores.A.score + scores.B.score;
+      const part1Max = scores.A.max + scores.B.max;
+      const part1Pct = Math.round((part1Score / part1Max) * 100);
+
+      const part2Score = scores.C.score + scores.D.score;
+      const part2Max = scores.C.max + scores.D.max;
+      const part2Pct = Math.round((part2Score / part2Max) * 100);
+
+      const totalScore = part1Score + part2Score;
+      const totalMax = part1Max + part2Max;
+      const totalPct = Math.round((totalScore / totalMax) * 100);
+
+      // 컨트롤 바 총점 배지 업데이트
+      document.getElementById('ctrl-total-pill').textContent = `총점 ${totalScore}점 (${totalPct}%)`;
+
+      // 3. 원형 차트(SVG) 및 종합 배지 업데이트
+      const circumference = 2 * Math.PI * 42; // 263.89
+      const offset = circumference * (1 - totalPct / 100);
+      document.getElementById('total-circle').setAttribute('stroke-dashoffset', offset.toFixed(2));
+      document.getElementById('total-percent').textContent = `${totalPct}%`;
+      document.getElementById('total-score').textContent = totalScore;
+      document.getElementById('total-max').textContent = totalMax;
+
+      const levelBadge = document.getElementById('total-level-badge');
+      if (totalPct >= 90) {
+        levelBadge.textContent = '수준: 최우수 (Excellent)';
+        levelBadge.className = 'bg-emerald-100/80 text-emerald-700 text-xs font-bold px-4 py-1 rounded-full border border-emerald-200';
+      } else if (totalPct >= 70) {
+        levelBadge.textContent = '수준: 우수 (Good)';
+        levelBadge.className = 'bg-amber-100/80 text-amber-700 text-xs font-bold px-4 py-1 rounded-full border border-amber-200';
+      } else {
+        levelBadge.textContent = '수준: 발전 필요 (Developing)';
+        levelBadge.className = 'bg-rose-100/80 text-rose-700 text-xs font-bold px-4 py-1 rounded-full border border-rose-200';
+      }
+
+      // 4. 파트별 막대 그래프 업데이트
+      document.getElementById('part1-score').textContent = part1Score;
+      document.getElementById('part1-max').textContent = part1Max;
+      document.getElementById('part1-percent').textContent = `(${part1Pct}%)`;
+      document.getElementById('part1-bar').style.width = `${part1Pct}%`;
+
+      document.getElementById('part2-score').textContent = part2Score;
+      document.getElementById('part2-max').textContent = part2Max;
+      document.getElementById('part2-percent').textContent = `(${part2Pct}%)`;
+      document.getElementById('part2-bar').style.width = `${part2Pct}%`;
+
+      // 5. 영역별 세부 도표(A~D) 업데이트
+      const domainPcts = {};
+      ['A', 'B', 'C', 'D'].forEach(key => {
+        const dInfo = preset.domains[key];
+        const dScore = scores[key];
+        const pct = Math.round((dScore.score / dScore.max) * 100);
+        domainPcts[key] = pct;
+
+        document.getElementById(`domain${key}-title`).textContent = dInfo.title;
+        document.getElementById(`domain${key}-desc`).textContent = dInfo.desc;
+        document.getElementById(`domain${key}-items`).textContent = dInfo.items;
+        document.getElementById(`domain${key}-max`).textContent = dScore.max;
+        document.getElementById(`domain${key}-score`).textContent = dScore.score;
+
+        const badge = document.getElementById(`domain${key}-badge`);
+        if (pct >= 90) {
+          badge.textContent = 'Excellent';
+          badge.className = 'bg-emerald-100 text-emerald-700 px-3.5 py-1 rounded-full font-bold text-[10px] font-eng-round';
+        } else if (pct >= 70) {
+          badge.textContent = 'Good';
+          badge.className = 'bg-amber-100 text-amber-700 px-3.5 py-1 rounded-full font-bold text-[10px] font-eng-round';
+        } else {
+          badge.textContent = 'Developing';
+          badge.className = 'bg-rose-100 text-rose-700 px-3.5 py-1 rounded-full font-bold text-[10px] font-eng-round';
+        }
+      });
+
+      // 6. 2페이지 학습총평 자동 맞춤형 텍스트 생성
+      const { full, nameOnly, firstName } = parseStudentNames(studentRaw);
+      generateAnalysisText();
+
+      const nextSection = document.getElementById('feedback-next-section');
+      if (courseKey === 'sp3') {
+        nextSection.classList.add('hidden');
+      } else {
+        nextSection.classList.remove('hidden');
+        if (totalPct >= 85) {
+          document.getElementById('feedback-next-title').textContent = `다음 단계 [${preset.nextLevel}] 리딩 학습 방향`;
+          document.getElementById('feedback-next-intro').innerHTML =
+            `${nameOnly} 학생은 파닉스 규칙을 탄탄하게 습득함에 따라, <strong>다음 단계인 [${preset.nextLevel}]을 통해 본격적인 영어 독서(Reading) 단계로 전환</strong>을 시작합니다. ` +
+            `[${preset.nextLevel}]은 이미 학습한 개별 음소들을 문장 속에서 유기적으로 연결하여 읽는 훈련을 수행합니다. 스스로 문장을 정확하게 읽어내는 해독력, 자연스럽고 막힘없는 유창성, 그리고 독립적인 독서 능력을 길러내는 매우 중요한 전환기입니다.`;
+        } else {
+          document.getElementById('feedback-next-title').textContent = `핵심 파닉스 보완 및 리딩 기초 다지기 방향`;
+          document.getElementById('feedback-next-intro').innerHTML =
+            `${nameOnly} 학생은 이번 평가를 통해 확인된 취약 음가와 철자 규칙을 집중적으로 복습한 뒤, <strong>점진적으로 기초 영어 독서(Reading) 단계로 확장</strong>해 나갈 예정입니다. ` +
+            `반복적인 소리 노출과 단어 결합 훈련을 통해 정확한 해독력과 읽기 자신감을 높이는 데 주력합니다.`;
+        }
+
+        document.getElementById('feedback-next-list').innerHTML = preset.nextList.map(item => `<li>${item}</li>`).join('');
+      }
+
+      generateTeacherComment();
+    }
+
+    // 수업 참여도 별점 클릭 제어 함수
+    function setStars(groupName, rating) {
+      const group = document.querySelector(`[data-star-group="${groupName}"]`);
+      if (!group) return;
+      const buttons = group.querySelectorAll('button');
+      buttons.forEach((btn, idx) => {
+        if (idx < rating) {
+          btn.classList.remove('text-slate-200');
+          btn.classList.add('text-amber-400');
+        } else {
+          btn.classList.remove('text-amber-400');
+          btn.classList.add('text-slate-200');
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => handleCourseChange());
+  </script>
+
+</body>
+
+</html>
